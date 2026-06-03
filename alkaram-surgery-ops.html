@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مستشفى الكرامة التخصصي — قائمة العمليات الجراحية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0a2540;
+    --accent: #1a6b4a;
+    --accent-light: #22a868;
+    --danger: #c0392b;
+    --warning: #e67e22;
+    --gold: #b8860b;
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --border: #dde3ec;
+    --text: #1a2332;
+    --text-muted: #6b7a8d;
+    --done-bg: #d4edda;
+    --done-border: #28a745;
+    --urgent-bg: #fde8e8;
+    --urgent-border: #c0392b;
+    --pending-bg: #ffffff;
+    --pending-border: #dde3ec;
+    --shadow: 0 2px 12px rgba(10,37,64,0.09);
+    --shadow-lg: 0 8px 32px rgba(10,37,64,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .hospital-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .hospital-logo {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .hospital-name { line-height: 1.2; }
+  .hospital-name h1 { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.02em; }
+  .hospital-name p { font-size: 0.78rem; color: rgba(255,255,255,0.65); font-weight: 300; }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 0.82rem;
+  }
+  .live-clock {
+    background: rgba(255,255,255,0.12);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    min-width: 100px;
+    text-align: center;
+  }
+  .date-badge {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.85rem;
+    text-align: left;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 0;
+    padding: 0 28px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 0.82rem;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    cursor: default;
+  }
+  .stat-pill:last-child { border-left: none; }
+  .stat-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-pending { background: #aaa; }
+  .dot-urgent { background: #e74c3c; box-shadow: 0 0 6px rgba(231,76,60,0.7); }
+  .dot-done { background: #2ecc71; box-shadow: 0 0 6px rgba(46,204,113,0.7); }
+  .stat-label { color: rgba(255,255,255,0.7); }
+  .stat-num { font-weight: 900; font-size: 1.1rem; color: #fff; }
+
+  /* ===== NOTIFICATION PANEL ===== */
+  #notif-panel {
+    position: fixed;
+    top: 80px; left: 20px;
+    width: 340px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .notif-card {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    border-right: 4px solid var(--accent-light);
+    font-size: 0.84rem;
+    pointer-events: all;
+    animation: slideIn 0.35s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .notif-icon { font-size: 1.1rem; margin-top: 1px; }
+  .notif-close {
+    margin-right: auto;
+    margin-left: 0;
+    cursor: pointer;
+    opacity: 0.6;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .notif-close:hover { opacity: 1; }
+  @keyframes slideIn {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #0d3060; transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 0 12px;
+    gap: 8px;
+    min-width: 220px;
+  }
+  .search-box input {
+    border: none;
+    background: transparent;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text);
+    padding: 8px 0;
+    outline: none;
+    width: 100%;
+    direction: rtl;
+  }
+  .search-box input::placeholder { color: var(--text-muted); }
+
+  .filter-select {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.83rem;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--bg);
+    cursor: pointer;
+    direction: rtl;
+  }
+  .filter-select:focus { outline: none; border-color: var(--primary); }
+
+  /* ===== TABLE WRAPPER ===== */
+  .table-wrapper {
+    padding: 24px 28px;
+    overflow-x: auto;
+  }
+
+  .ops-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    min-width: 1100px;
+  }
+
+  .ops-table thead th {
+    background: var(--primary);
+    color: rgba(255,255,255,0.9);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 12px 14px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .ops-table thead th:first-child { border-radius: 10px 0 0 10px; }
+  .ops-table thead th:last-child { border-radius: 0 10px 10px 0; }
+
+  /* Row states */
+  .ops-table tbody tr {
+    transition: all 0.25s;
+    box-shadow: var(--shadow);
+  }
+  .ops-table tbody tr.status-pending td { background: var(--pending-bg); }
+  .ops-table tbody tr.status-done td { background: var(--done-bg); }
+  .ops-table tbody tr.status-urgent td { background: var(--urgent-bg); }
+
+  .ops-table tbody tr:hover td { filter: brightness(0.97); transform: none; }
+
+  .ops-table tbody td {
+    padding: 12px 14px;
+    font-size: 0.83rem;
+    border-top: 1.5px solid transparent;
+    border-bottom: 1.5px solid transparent;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .ops-table tbody tr.status-pending td {
+    border-color: var(--pending-border);
+  }
+  .ops-table tbody tr.status-done td {
+    border-color: var(--done-border);
+  }
+  .ops-table tbody tr.status-urgent td {
+    border-color: var(--urgent-border);
+  }
+
+  .ops-table tbody td:first-child {
+    border-right: 4px solid transparent;
+    border-radius: 10px 0 0 10px;
+  }
+  .ops-table tbody tr.status-done td:first-child { border-right-color: var(--done-border); }
+  .ops-table tbody tr.status-urgent td:first-child { border-right-color: var(--urgent-border); }
+  .ops-table tbody tr.status-pending td:first-child { border-right-color: #aaa; }
+  .ops-table tbody td:last-child { border-radius: 0 10px 10px 0; }
+
+  .row-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .status-done .row-num { background: var(--accent); }
+  .status-urgent .row-num { background: var(--danger); }
+
+  .patient-name { font-weight: 700; font-size: 0.9rem; color: var(--primary); }
+  .patient-age { font-size: 0.75rem; color: var(--text-muted); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-blood { background: #fde8e8; color: #c0392b; border: 1px solid #f5c6c6; }
+  .badge-status-done { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+  .badge-status-pending { background: #f8f9fa; color: #6c757d; border: 1px solid #dee2e6; }
+  .badge-status-urgent { background: #fde8e8; color: #c0392b; border: 1px solid #f5c6c6; }
+
+  .devices-list { font-size: 0.76rem; color: var(--text-muted); }
+  .devices-list span {
+    display: inline-block;
+    background: #eef2f7;
+    border-radius: 5px;
+    padding: 2px 7px;
+    margin: 1px 2px;
+    font-size: 0.73rem;
+  }
+
+  .time-badge {
+    background: var(--primary);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .status-done .time-badge { background: var(--accent); }
+  .status-urgent .time-badge { background: var(--danger); }
+
+  .room-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: #eef2f7;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+
+  .actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-done {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-done:hover { background: #1a5c3a; }
+  .btn-done:disabled { background: #aaa; cursor: not-allowed; }
+
+  .btn-edit {
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-edit:hover { background: var(--primary); color: #fff; }
+
+  .btn-del {
+    background: transparent;
+    border: 1.5px solid #ddd;
+    color: #aaa;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-del:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,37,64,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(10,37,64,0.3);
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { transform: scale(0.92) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h2 { font-size: 1.05rem; font-weight: 800; }
+  .modal-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.3); }
+
+  .modal-body { padding: 24px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.87rem;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--bg);
+    direction: rtl;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* ===== AUTH MODAL ===== */
+  .auth-modal {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, var(--primary) 0%, #0d3060 100%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px;
+    width: 380px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  .auth-logo {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 16px rgba(26,107,74,0.4);
+  }
+  .auth-box h2 { font-size: 1.2rem; font-weight: 900; color: var(--primary); margin-bottom: 4px; }
+  .auth-box p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 28px; }
+  .auth-input {
+    width: 100%;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    text-align: center;
+    letter-spacing: 0.2em;
+    direction: ltr;
+  }
+  .auth-input:focus { outline: none; border-color: var(--primary); }
+  .auth-btn {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 13px;
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .auth-btn:hover { background: #0d3060; }
+  .auth-err { color: var(--danger); font-size: 0.8rem; margin-top: 8px; display: none; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ===== LEGEND ===== */
+  .legend-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.79rem;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-muted);
+  }
+  .legend-box {
+    width: 22px; height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c0cad6; border-radius: 3px; }
+
+  @media (max-width: 768px) {
+    .header-top { padding: 12px 16px; }
+    .toolbar { padding: 12px 16px; }
+    .table-wrapper { padding: 12px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .header-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH MODAL -->
+<div class="auth-modal" id="authModal">
+  <div class="auth-box">
+    <div class="auth-logo">🏥</div>
+    <h2>مستشفى الكرامة التخصصي</h2>
+    <p>نظام إدارة قائمة العمليات الجراحية<br>أدخل كلمة المرور للدخول</p>
+    <input class="auth-input" type="password" id="authInput" placeholder="••••••" onkeydown="if(event.key==='Enter')doAuth()">
+    <button class="auth-btn" onclick="doAuth()">دخول النظام</button>
+    <p class="auth-err" id="authErr">كلمة المرور غير صحيحة</p>
+    <p style="margin-top:16px;font-size:0.74rem;color:#aaa;">المدير الطبي فقط مخوّل بتغيير حالة العمليات</p>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div id="notif-panel"></div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="hospital-brand">
+        <div class="hospital-logo">🏥</div>
+        <div class="hospital-name">
+          <h1>مستشفى الكرامة التخصصي</h1>
+          <p>نظام إدارة العمليات الجراحية اليومية</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>
+          <div class="date-badge" id="dateDisplay">—</div>
+          <div class="date-badge" id="userBadge" style="color:#7ee8b2;font-weight:700"></div>
+        </div>
+        <div class="live-clock" id="liveClock">00:00:00</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill"><div class="stat-dot dot-pending"></div><span class="stat-label">معلّقة</span><span class="stat-num" id="cntPending">0</span></div>
+      <div class="stat-pill"><div class="stat-dot dot-urgent"></div><span class="stat-label">مستعجلة</span><span class="stat-num" id="cntUrgent">0</span></div>
+      <div class="stat-pill"><div class="stat-dot dot-done"></div><span class="stat-label">مكتملة</span><span class="stat-num" id="cntDone">0</span></div>
+      <div class="stat-pill">📋 <span class="stat-label">الإجمالي</span><span class="stat-num" id="cntTotal">0</span></div>
+    </div>
+  </header>
+
+  <!-- LEGEND -->
+  <div class="legend-bar">
+    <strong style="color:var(--text);font-size:0.8rem">الحالة:</strong>
+    <div class="legend-item"><div class="legend-box" style="background:#fff;border-color:#aaa"></div>معلّقة / لم تبدأ</div>
+    <div class="legend-item"><div class="legend-box" style="background:#fde8e8;border-color:#c0392b"></div>مستعجلة / طارئة</div>
+    <div class="legend-item"><div class="legend-box" style="background:#d4edda;border-color:#28a745"></div>تمّت بنجاح</div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button class="btn btn-primary" onclick="openModal()">＋ إضافة عملية</button>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="بحث باسم المريض أو الجراح..." oninput="renderTable()">
+      </div>
+      <select class="filter-select" id="filterStatus" onchange="renderTable()">
+        <option value="">كل الحالات</option>
+        <option value="pending">معلّقة</option>
+        <option value="urgent">مستعجلة</option>
+        <option value="done">مكتملة</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-outline btn-sm" onclick="exportTable()">📤 تصدير</button>
+      <button class="btn btn-outline btn-sm" onclick="printTable()">🖨️ طباعة</button>
+      <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <table class="ops-table" id="opsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>المريض</th>
+          <th>العمر</th>
+          <th>الغرفة</th>
+          <th>العملية</th>
+          <th>الجراح</th>
+          <th>أخصائي التخدير</th>
+          <th>فصيلة الدم</th>
+          <th>الوقت المجدول</th>
+          <th>الأجهزة المستخدمة</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+      </tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="icon">🗒️</div>
+      <p>لا توجد عمليات مجدولة حالياً<br>اضغط «إضافة عملية» لإضافة أول عملية</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">إضافة عملية جراحية جديدة</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم المريض</label>
+          <input type="text" id="f_name" placeholder="الاسم الكامل">
+        </div>
+        <div class="form-group">
+          <label>العمر</label>
+          <input type="number" id="f_age" placeholder="السنة" min="1" max="120">
+        </div>
+        <div class="form-group">
+          <label>رقم الغرفة</label>
+          <input type="text" id="f_room" placeholder="مثال: 204">
+        </div>
+        <div class="form-group">
+          <label>فصيلة الدم</label>
+          <select id="f_blood">
+            <option value="">اختر...</option>
+            <option>A+</option><option>A−</option>
+            <option>B+</option><option>B−</option>
+            <option>AB+</option><option>AB−</option>
+            <option>O+</option><option>O−</option>
+            <option>غير معروف</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>اسم العملية الجراحية</label>
+          <input type="text" id="f_op" placeholder="مثال: استئصال زائدة دودية">
+        </div>
+        <div class="form-group">
+          <label>اسم الجراح</label>
+          <input type="text" id="f_surgeon" placeholder="د. الاسم">
+        </div>
+        <div class="form-group">
+          <label>أخصائي التخدير</label>
+          <input type="text" id="f_anest" placeholder="د. الاسم">
+        </div>
+        <div class="form-group">
+          <label>وقت العملية</label>
+          <input type="time" id="f_time">
+        </div>
+        <div class="form-group">
+          <label>الحالة</label>
+          <select id="f_status">
+            <option value="pending">معلّقة</option>
+            <option value="urgent">مستعجلة / طارئة</option>
+            <option value="done">مكتملة</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>الأجهزة الطبية المستخدمة</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg)" id="devicesCheckboxes">
+            <!-- injected by JS -->
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>ملاحظات إضافية</label>
+          <textarea id="f_notes" placeholder="أي ملاحظات خاصة بالعملية..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveOp()">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======= CONFIG =======
+const ADMIN_PASS = '1234'; // كلمة مرور المدير الطبي
+const DEVICES_LIST = ['أشعة سينية','تنظير','تخطيط قلب','مجهر جراحي','روبوت جراحي','وحدة تخدير','مضخة دم','جهاز إنعاش','سونار','منظار بطن','شاشة مراقبة','ليزر'];
+
+// ======= STATE =======
+let ops = JSON.parse(localStorage.getItem('alkaram_ops') || '[]');
+let editId = null;
+let isAdmin = false;
+let currentUser = '';
+
+// ======= AUTH =======
+function doAuth() {
+  const v = document.getElementById('authInput').value;
+  if (v === ADMIN_PASS) {
+    isAdmin = true; currentUser = 'المدير الطبي';
+    document.getElementById('authModal').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('userBadge').textContent = '👤 ' + currentUser;
+    startClock(); renderTable();
+    pushNotif('🔓', 'تم تسجيل الدخول كمدير طبي بصلاحيات كاملة');
+  } else if (v === '0000') {
+    isAdmin = false; currentUser = 'مستخدم عرض';
+    document.getElementById('authModal').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('userBadge').textContent = '👁️ ' + currentUser;
+    startClock(); renderTable();
+    pushNotif('👁️', 'تم الدخول بصلاحية العرض فقط');
+  } else {
+    const e = document.getElementById('authErr');
+    e.style.display = 'block';
+    e.textContent = 'كلمة المرور غير صحيحة. المدير: 1234 | عرض فقط: 0000';
+    document.getElementById('authInput').value = '';
+  }
+}
+function logout() {
+  location.reload();
+}
+
+// ======= CLOCK =======
+function startClock() {
+  const tick = () => {
+    const n = new Date();
+    document.getElementById('liveClock').textContent = n.toLocaleTimeString('ar-EG');
+    const days = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    document.getElementById('dateDisplay').textContent =
+      days[n.getDay()] + ' ' + n.toLocaleDateString('ar-EG');
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+// ======= NOTIFICATIONS =======
+function pushNotif(icon, msg) {
+  const panel = document.getElementById('notif-panel');
+  const card = document.createElement('div');
+  card.className = 'notif-card';
+  card.innerHTML = `<span class="notif-icon">${icon}</span><span style="flex:1">${msg}</span><span class="notif-close" onclick="this.parentElement.remove()">✕</span>`;
+  panel.prepend(card);
+  setTimeout(() => card.remove && card.remove(), 6000);
+}
+
+// ======= SAVE OPS =======
+function saveOps() {
+  localStorage.setItem('alkaram_ops', JSON.stringify(ops));
+  updateStats();
+}
+
+// ======= MODAL =======
+function openModal(id = null) {
+  if (!isAdmin) { pushNotif('🔒','صلاحية الإضافة والتعديل للمدير الطبي فقط'); return; }
+  editId = id;
+  document.getElementById('modalTitle').textContent = id ? 'تعديل بيانات العملية' : 'إضافة عملية جراحية جديدة';
+  // devices checkboxes
+  const dc = document.getElementById('devicesCheckboxes');
+  dc.innerHTML = DEVICES_LIST.map(d => `
+    <label style="display:flex;align-items:center;gap:5px;font-size:0.8rem;cursor:pointer;padding:4px 8px;background:#fff;border-radius:6px;border:1px solid #dde3ec">
+      <input type="checkbox" value="${d}" style="accent-color:var(--primary)"> ${d}
+    </label>`).join('');
+  if (id) {
+    const op = ops.find(o => o.id === id);
+    if (op) {
+      document.getElementById('f_name').value = op.name || '';
+      document.getElementById('f_age').value = op.age || '';
+      document.getElementById('f_room').value = op.room || '';
+      document.getElementById('f_blood').value = op.blood || '';
+      document.getElementById('f_op').value = op.op || '';
+      document.getElementById('f_surgeon').value = op.surgeon || '';
+      document.getElementById('f_anest').value = op.anest || '';
+      document.getElementById('f_time').value = op.time || '';
+      document.getElementById('f_status').value = op.status || 'pending';
+      document.getElementById('f_notes').value = op.notes || '';
+      (op.devices || []).forEach(d => {
+        const cb = dc.querySelector(`input[value="${d}"]`);
+        if (cb) cb.checked = true;
+      });
+    }
+  } else {
+    ['f_name','f_age','f_room','f_op','f_surgeon','f_anest','f_time','f_notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f_blood').value = '';
+    document.getElementById('f_status').value = 'pending';
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editId = null;
+}
+function saveOp() {
+  const name = document.getElementById('f_name').value.trim();
+  const op = document.getElementById('f_op').value.trim();
+  if (!name || !op) { alert('الرجاء إدخال اسم المريض واسم العملية على الأقل'); return; }
+  const devices = Array.from(document.querySelectorAll('#devicesCheckboxes input:checked')).map(c => c.value);
+  const rec = {
+    id: editId || Date.now().toString(),
+    name, age: document.getElementById('f_age').value,
+    room: document.getElementById('f_room').value,
+    blood: document.getElementById('f_blood').value,
+    op, surgeon: document.getElementById('f_surgeon').value,
+    anest: document.getElementById('f_anest').value,
+    time: document.getElementById('f_time').value,
+    status: document.getElementById('f_status').value,
+    notes: document.getElementById('f_notes').value,
+    devices
+  };
+  if (editId) {
+    const idx = ops.findIndex(o => o.id === editId);
+    if (idx > -1) ops[idx] = rec;
+    pushNotif('✏️', `تم تحديث بيانات عملية ${name}`);
+  } else {
+    ops.push(rec);
+    pushNotif('✅', `تمت إضافة عملية ${op} للمريض ${name}`);
+  }
+  saveOps(); renderTable(); closeModal();
+}
+
+// ======= STATUS UPDATE =======
+function markDone(id) {
+  if (!isAdmin) { pushNotif('🔒','تغيير الحالة للمدير الطبي فقط'); return; }
+  const op = ops.find(o => o.id === id);
+  if (op) {
+    op.status = 'done';
+    saveOps(); renderTable();
+    pushNotif('✅', `تمت العملية: ${op.op} — ${op.name}`);
+  }
+}
+function deleteOp(id) {
+  if (!isAdmin) { pushNotif('🔒','الحذف للمدير الطبي فقط'); return; }
+  const op = ops.find(o => o.id === id);
+  if (!op) return;
+  if (!confirm(`هل تريد حذف عملية "${op.op}" للمريض "${op.name}"؟`)) return;
+  ops = ops.filter(o => o.id !== id);
+  saveOps(); renderTable();
+  pushNotif('🗑️', `تم حذف العملية: ${op.op}`);
+}
+
+// ======= RENDER =======
+function renderTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const filter = document.getElementById('filterStatus').value;
+  let data = ops.filter(o => {
+    const matchSearch = !search ||
+      o.name.toLowerCase().includes(search) ||
+      (o.surgeon || '').toLowerCase().includes(search) ||
+      (o.op || '').toLowerCase().includes(search);
+    const matchFilter = !filter || o.status === filter;
+    return matchSearch && matchFilter;
+  });
+  const tbody = document.getElementById('tableBody');
+  const empty = document.getElementById('emptyState');
+  if (data.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = data.map((op, i) => {
+      const statusLabel = op.status === 'done' ? 'مكتملة' : op.status === 'urgent' ? 'مستعجلة' : 'معلّقة';
+      const badgeClass = op.status === 'done' ? 'badge-status-done' : op.status === 'urgent' ? 'badge-status-urgent' : 'badge-status-pending';
+      const devHTML = (op.devices || []).map(d => `<span>${d}</span>`).join('') || '<span style="color:#bbb">—</span>';
+      const doneDisabled = op.status === 'done' ? 'disabled title="تمت بالفعل"' : '';
+      return `
+        <tr class="status-${op.status}" data-id="${op.id}">
+          <td><span class="row-num">${i+1}</span></td>
+          <td>
+            <div class="patient-name">${op.name}</div>
+            ${op.notes ? `<div style="font-size:0.72rem;color:var(--text-muted);max-width:120px;overflow:hidden;text-overflow:ellipsis" title="${op.notes}">${op.notes}</div>` : ''}
+          </td>
+          <td><span class="patient-age">${op.age || '—'} سنة</span></td>
+          <td><span class="room-badge">${op.room || '—'}</span></td>
+          <td style="max-width:160px;font-weight:600">${op.op}</td>
+          <td>${op.surgeon || '—'}</td>
+          <td>${op.anest || '—'}</td>
+          <td>${op.blood ? `<span class="badge badge-blood">🩸 ${op.blood}</span>` : '—'}</td>
+          <td>${op.time ? `<span class="time-badge">${op.time}</span>` : '—'}</td>
+          <td><div class="devices-list">${devHTML}</div></td>
+          <td><span class="badge ${badgeClass}">${statusLabel}</span></td>
+          <td>
+            <div class="actions-cell">
+              <button class="btn-done" onclick="markDone('${op.id}')" ${doneDisabled}>✓ تمت</button>
+              <button class="btn-edit" onclick="openModal('${op.id}')">تعديل</button>
+              <button class="btn-del" onclick="deleteOp('${op.id}')">🗑️</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('cntTotal').textContent = ops.length;
+  document.getElementById('cntPending').textContent = ops.filter(o => o.status === 'pending').length;
+  document.getElementById('cntUrgent').textContent = ops.filter(o => o.status === 'urgent').length;
+  document.getElementById('cntDone').textContent = ops.filter(o => o.status === 'done').length;
+}
+
+// ======= EXPORT =======
+function exportTable() {
+  const headers = ['#','المريض','العمر','الغرفة','العملية','الجراح','التخدير','الدم','الوقت','الأجهزة','الحالة','ملاحظات'];
+  const rows = ops.map((op, i) => [
+    i+1, op.name, op.age, op.room, op.op, op.surgeon, op.anest, op.blood, op.time,
+    (op.devices||[]).join(' | '), op.status === 'done' ? 'مكتملة' : op.status === 'urgent' ? 'مستعجلة' : 'معلّقة', op.notes
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(c => `"${c||''}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `قائمة_العمليات_${new Date().toLocaleDateString('ar-EG').replace(/\//g,'-')}.csv`;
+  a.click();
+}
+
+function printTable() { window.print(); }
+
+// Load demo data if empty
+if (ops.length === 0) {
+  ops = [
+    { id:'d1', name:'محمد أحمد عثمان', age:'45', room:'201', op:'استئصال زائدة دودية', surgeon:'د. خالد محمود', anest:'د. سارة علي', blood:'O+', time:'08:00', status:'done', devices:['أشعة سينية','شاشة مراقبة'], notes:'تم بنجاح' },
+    { id:'d2', name:'فاطمة عبدالله يوسف', age:'34', room:'305', op:'استئصال مرارة بالمنظار', surgeon:'د. عمر إبراهيم', anest:'د. ليلى حسن', blood:'B+', time:'09:30', status:'pending', devices:['منظار بطن','وحدة تخدير'], notes:'' },
+    { id:'d3', name:'علي حسن محمد', age:'62', room:'114', op:'استبدال مفصل ركبة', surgeon:'د. أحمد بشير', anest:'د. محمد ناصر', blood:'A−', time:'11:00', status:'urgent', devices:['أشعة سينية','مجهر جراحي','مضخة دم'], notes:'مريض يعاني من ارتفاع ضغط' },
+    { id:'d4', name:'زينب عمر الطيب', age:'28', room:'207', op:'عملية قيصرية', surgeon:'د. هند عبدالرحمن', anest:'د. كمال عيسى', blood:'AB+', time:'13:00', status:'pending', devices:['شاشة مراقبة','وحدة تخدير'], notes:'الولادة الأولى' },
+  ];
+  saveOps();
+}
+
+renderTable();
+</script>
+</body>
+</html>
